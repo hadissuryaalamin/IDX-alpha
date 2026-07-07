@@ -1,0 +1,36 @@
+# Data — the raw panel is tracked by DVC (see data/raw/panel.parquet.dvc).
+# DVC writes its own data/raw/.gitignore entry for the parquet itself.
+data/processed/
+
+# DVC internal cache
+/.dvc/cache
+/.dvc/tmp
+
+# MLflow local backend
+mlruns/
+mlartifacts/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage.xml
+.mypy_cache/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,5 @@
+outs:
+- md5: 2b7078e5be18b59275767ab877df9c97
+  size: 48506912
+  hash: md5
+  path: panel.parquet

@@ -1,0 +1,4 @@
+# DVC config. Add a remote for `dvc push`/`dvc pull`, e.g.:
+#   dvc remote add -d storage s3://my-bucket/idx-alpha
+# On filesystems without reflink/hardlink support you may prefer:
+#   dvc config cache.type copy

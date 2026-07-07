@@ -1,0 +1,4 @@
+/panel.parquet
+# DVC scratch files (from `dvc add`) — never commit these.
+*.tmp
+.*.tmp

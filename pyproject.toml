@@ -1,0 +1,56 @@
+[project]
+name = "idx_alpha"
+version = "0.1.0"
+description = "IDX cross-sectional alpha system: rank stocks by predicted forward return, backtest with realistic costs, serve today's ranking."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+authors = [{ name = "Hadis Surya Alamin" }]
+dependencies = [
+    "pandas>=2.3.3",
+    "numpy>=2.1",
+    "pyarrow>=18",
+    "lightgbm>=4.5",
+    "scikit-learn>=1.6",
+    "pandera>=0.22",
+    "mlflow>=2.20",
+    "fastapi>=0.115",
+    "uvicorn>=0.34",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.9",
+    "dvc>=3.59",
+]
+
+[project.scripts]
+idx-alpha = "idx_alpha.cli:main"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["idx_alpha"]
+branch = true
