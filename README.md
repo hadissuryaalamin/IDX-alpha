@@ -240,6 +240,9 @@ Then the normal pipeline (clean → features → purged-CV train → rank) runs 
 **Non-trading days are safe.** IDX returns empty data for weekends/holidays; those days add
 no rows and never error — the ranking simply reflects the last real trading day.
 
+**Fault-tolerant backfill.** If a single day's fetch fails (timeout / HTTP error) it is
+logged and skipped rather than aborting the whole run; re-running fills any skipped days.
+
 **Timing.** IDX publishes the summary only after market close, so run this in the evening
 (WIB). The newest k days have no forward label yet — they are used for prediction only,
 never training, so this is leakage-safe.

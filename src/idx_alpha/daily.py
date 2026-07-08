@@ -111,14 +111,23 @@ def scrape_and_append(
         return existing
 
     rows_all: list[list[dict]] = []
+    n_err = 0
     for d in _weekdays(start_d, end_d):
-        rows = scrape_day(d, raw_path.parent)
+        try:
+            rows = scrape_day(d, raw_path.parent)
+        except Exception as exc:  # noqa: BLE001 - one bad day must not abort the backfill
+            n_err += 1
+            print(f"[scrape] {d}: FAILED ({type(exc).__name__}: {exc}); skipping")
+            time.sleep(sleep)
+            continue
         if rows:
             rows_all.append(rows)
             print(f"[scrape] {d}: {len(rows)} stocks")
         else:
             print(f"[scrape] {d}: no trading (weekend/holiday)")
         time.sleep(sleep)
+    if n_err:
+        print(f"[scrape] {n_err} day(s) failed and were skipped; rerun to fill them.")
 
     new_panel = _rows_to_panel(rows_all)
     if new_panel is None or not len(new_panel):
