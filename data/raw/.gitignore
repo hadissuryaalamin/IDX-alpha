@@ -2,3 +2,5 @@
 # DVC scratch files (from `dvc add`) — never commit these.
 *.tmp
 .*.tmp
+# Daily scraper JSON snapshots (rebuilt into panel.parquet by build_panel)
+idx_*.json

@@ -213,3 +213,41 @@ config/config.yaml     # all tunables
 Python 3.13, pandas / numpy / pyarrow, LightGBM (no deep learning), scikit-learn,
 pandera (contracts), MLflow (local file backend), FastAPI + uvicorn (serving),
 DVC (data versioning), ruff + pytest + pytest-cov, GitHub Actions (CI).
+
+## Daily live pipeline (optional)
+
+The `scraper/` package fetches the IDX daily Stock Summary (the same source the
+historical `panel.parquet` was built from) and the `idx-alpha daily` command chains
+scrape → rebuild panel → retrain → print today's top-N.
+
+```bash
+pip install -e ".[scrape]"          # adds curl_cffi + tenacity
+idx-alpha daily                      # backfill last_date+1..today -> append -> train -> top 10
+idx-alpha daily --top-n 20           # more names
+idx-alpha daily --date 2026-07-03    # scrape just one day
+idx-alpha daily --start 2026-07-03 --end 2026-07-10   # explicit backfill range
+idx-alpha daily --no-train           # scrape + append only, reuse existing model
+idx-alpha daily --no-scrape          # just retrain + rank from the current panel
+```
+
+**How it works (append, not rebuild).** `daily` reads the current `panel.parquet`, scrapes
+every missing weekday from its last date up to today, maps IDX fields to the exact
+23-column schema, and **appends** the new rows (de-duplicated on date+ticker). It never
+rebuilds the panel from per-day JSON files, so your history is safe even if you don't keep
+the ~1,500 daily JSONs. If your data ends before today, the gap is filled automatically.
+Then the normal pipeline (clean → features → purged-CV train → rank) runs unchanged.
+
+**Non-trading days are safe.** IDX returns empty data for weekends/holidays; those days add
+no rows and never error — the ranking simply reflects the last real trading day.
+
+**Timing.** IDX publishes the summary only after market close, so run this in the evening
+(WIB). The newest k days have no forward label yet — they are used for prediction only,
+never training, so this is leakage-safe.
+
+**Scheduling (manual).** To run it automatically, point Windows Task Scheduler at:
+`idx-alpha daily` with "Start in" set to the repo folder, triggered daily in the evening.
+
+**Caveats.** The scraper uses a browser-impersonating client to pass Cloudflare — ensure
+this is consistent with IDX's Terms of Service, and keep the built-in request delay. The
+top-N list is a research output, **not** investment advice; recall the edge is modest
+(rank-IC ≈ 0.045) and highly cost-sensitive.

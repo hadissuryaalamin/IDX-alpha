@@ -91,6 +91,25 @@ def _cmd_rank(cfg, top_n=None):
     print(res["rankings"].to_string(index=False))
 
 
+def _cmd_daily(cfg, date, start, end, top_n, no_scrape, no_train):
+    from idx_alpha.daily import run_daily
+
+    res = run_daily(
+        date=date,
+        start=start,
+        end=end,
+        top_n=top_n,
+        do_scrape=not no_scrape,
+        do_train=not no_train,
+        cfg=cfg,
+    )
+    print(f"\n=== TOP {top_n} - as of {res['as_of']} (tradeable: {res['n_tradeable']}) ===")
+    print(res["rankings"].to_string(index=False))
+    sig = [f for f, v in res["drift"].items() if v.get("status") == "significant"]
+    if sig:
+        print("\n[drift] significant shift on:", ", ".join(sig), "-> consider reviewing.")
+
+
 def _cmd_serve(cfg, host, port):
     import uvicorn
 
@@ -105,6 +124,13 @@ def main(argv=None):
         sub.add_parser(name)
     pr = sub.add_parser("rank")
     pr.add_argument("--top-n", type=int, default=None)
+    pd_ = sub.add_parser("daily")
+    pd_.add_argument("--date", default=None, help="scrape a single day YYYY-MM-DD")
+    pd_.add_argument("--start", default=None, help="backfill from YYYY-MM-DD")
+    pd_.add_argument("--end", default=None, help="backfill until YYYY-MM-DD (default today)")
+    pd_.add_argument("--top-n", type=int, default=10)
+    pd_.add_argument("--no-scrape", action="store_true", help="skip scraping/append")
+    pd_.add_argument("--no-train", action="store_true", help="skip retraining")
     ps = sub.add_parser("serve")
     ps.add_argument("--host", default="127.0.0.1")
     ps.add_argument("--port", type=int, default=8000)
@@ -124,6 +150,8 @@ def main(argv=None):
         _cmd_backtest(cfg)
     elif args.cmd == "rank":
         _cmd_rank(cfg, top_n=args.top_n)
+    elif args.cmd == "daily":
+        _cmd_daily(cfg, args.date, args.start, args.end, args.top_n, args.no_scrape, args.no_train)
     elif args.cmd == "serve":
         _cmd_serve(cfg, args.host, args.port)
 
